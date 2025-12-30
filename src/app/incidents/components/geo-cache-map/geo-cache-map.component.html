@@ -1,0 +1,66 @@
+@if (markers.length) {
+<div class="data-source-info">
+  <div class="info-icon">ℹ️</div>
+  <div class="info-content">
+    <div class="info-title">Πηγή Δεδομένων</div>
+    <div class="info-details">
+      <span class="info-label">Από:</span> Αρχεία ΕΛΑΣ (xlsx)
+      <span class="info-separator">•</span>
+      <span class="info-label">Αρχική Αναφορά:</span> 29/12/2025 19:30
+      <span class="info-separator">•</span>
+      <span class="info-label">Τελευταία Ενημέρωση:</span> {{ lastUpdateTime }}
+    </div>
+  </div>
+</div>
+}
+
+<div class="map-wrapper">
+  @if (markers.length) {
+  <div class="legend" [class.collapsed]="legendCollapsed">
+    <div class="legend-header" (click)="toggleLegend()">
+      <div class="legend-title">
+        @if (!legendCollapsed) { Χάρτης {{ filteredMarkersCount === 1 ? 'Μπλόκου' : 'Μπλόκων' }} } @else {
+        <div class="legend-total">
+          {{ validMarkersCount }} / {{ filteredMarkersCount }}
+        </div>
+        }
+      </div>
+      @if (!legendCollapsed) {
+      <div class="legend-total">
+        {{ validMarkersCount }} / {{ filteredMarkersCount }}
+      </div>
+      }
+      <button class="toggle-btn" type="button" aria-label="Toggle legend">
+        @if (legendCollapsed) { ▼ } @else { ▲ }
+      </button>
+    </div>
+
+    @if (!legendCollapsed) {
+    <div class="legend-content">
+      <div class="legend-stats">
+        <div class="stat-item open" [class.inactive]="!isFilterActive('open')" (click)="toggleFilter('open')">
+          <span class="stat-dot"></span>
+          <span class="stat-label">{{ openCount === 1 ? 'Ανοιχτό' : 'Ανοιχτά' }}</span>
+          <span class="stat-count">{{ openCount }}</span>
+        </div>
+        <div class="stat-item closed" [class.inactive]="!isFilterActive('closed')" (click)="toggleFilter('closed')">
+          <span class="stat-dot"></span>
+          <span class="stat-label">{{ closedCount === 1 ? 'Κλειστό' : 'Κλειστά' }}</span>
+          <span class="stat-count">{{ closedCount }}</span>
+        </div>
+      </div>
+
+      @if (validMarkersCount < filteredMarkersCount) {
+      <div class="legend-info">
+        {{ filteredMarkersCount - validMarkersCount }} χωρίς γεωγραφικά δεδομένα
+      </div>
+      }
+    </div>
+    }
+  </div>
+  }
+  <div #mapContainer class="map"></div>
+  @if (loading) {
+  <div class="loading">Φόρτωση χάρτη...</div>
+  }
+</div>

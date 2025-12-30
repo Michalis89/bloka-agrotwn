@@ -1,0 +1,12 @@
+.incident-marker .dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+}
+.incident-marker .dot.closed {
+  background: #ef4444;
+}
+.incident-marker .dot.open {
+  background: #22c55e;
+}
