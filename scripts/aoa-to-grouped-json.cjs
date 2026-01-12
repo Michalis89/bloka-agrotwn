@@ -18,8 +18,8 @@
  * 8) Print debug: #incidents, #departments, first 2 departments with counts.
  */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 
 function usageAndExit() {
   console.error('Usage: node scripts/aoa-to-grouped-json.cjs input.json output.json');
@@ -70,7 +70,7 @@ function extractTimestampFromFilename(filename) {
 }
 
 function main() {
-  const [,, inputArg, outputArg] = process.argv;
+  const [, , inputArg, outputArg] = process.argv;
   if (!inputArg || !outputArg) {
     usageAndExit();
   }

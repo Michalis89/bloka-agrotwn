@@ -1,0 +1,53 @@
+<div class="incident-list">
+  @for (group of groups; track group.department) {
+    <details class="department-group" open>
+      <summary class="department-summary">
+        <div class="department-header">
+          <div class="department-info">
+            <h3 class="department-title">{{ group.displayName }}</h3>
+            @if (group.gepad) {
+              <span class="department-gepad">{{ group.gepad }}</span>
+            }
+          </div>
+          <div class="department-meta">
+            <span class="department-badge">
+              {{ group.incidents.length }} {{ group.incidents.length === 1 ? 'μπλόκο' : 'μπλόκα' }}
+            </span>
+          </div>
+        </div>
+      </summary>
+
+      <div class="incidents-grid">
+        @for (incident of group.incidents; track $index) {
+          <article class="incident-card">
+            <div class="incident-header">
+              <div class="incident-status-row">
+                <span class="incident-status" [class.incident-status--closed]="incident.roadStatus === 'closed'">
+                  {{ incident.roadStatus === 'closed' ? 'Κλειστός δρόμος' : 'Ανοιχτός δρόμος' }}
+                </span>
+                <time class="incident-time">{{ incident.startTime }}</time>
+              </div>
+              <span class="incident-chip">Μπλόκο</span>
+            </div>
+
+            <div class="incident-body">
+              <h4 class="incident-location">{{ incident.location || '—' }}</h4>
+
+              @if (incident.trafficMeasures) {
+                <p class="incident-details">
+                  {{ incident.trafficMeasures }}
+                </p>
+              }
+
+              @if (incident.status) {
+                <p class="incident-details incident-details--subtle">
+                  {{ incident.status }}
+                </p>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </details>
+  }
+</div>

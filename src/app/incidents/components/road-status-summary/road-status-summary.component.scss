@@ -1,0 +1,128 @@
+$color-total-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+$color-closed-bg: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+$color-open-bg: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+
+$color-text-primary: #f8fafc;
+$color-text-secondary: #e2e8f0;
+
+$shadow-card: 0 10px 28px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.08);
+$shadow-hover: 0 16px 40px rgba(15, 23, 42, 0.18), 0 6px 16px rgba(15, 23, 42, 0.12);
+
+$border-radius: 16px;
+$transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: $border-radius;
+  box-shadow: $shadow-card;
+  color: $color-text-primary;
+  overflow: hidden;
+  transition: $transition;
+  cursor: default;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at 100% 0%,
+      rgba(255, 255, 255, 0.1) 0%,
+      transparent 50%
+    );
+    pointer-events: none;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-hover;
+  }
+
+  &__icon {
+    font-size: 2.5rem;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    animation: pulse-subtle 3s ease-in-out infinite;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__label {
+    margin: 0 0 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $color-text-secondary;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__value {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: $color-text-primary;
+    line-height: 1;
+  }
+
+  &--total {
+    background: $color-total-bg;
+  }
+
+  &--closed {
+    background: $color-closed-bg;
+  }
+
+  &--open {
+    background: $color-open-bg;
+  }
+}
+
+@keyframes pulse-subtle {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    &__value {
+      font-size: 1.75rem;
+    }
+
+    &__icon {
+      font-size: 2rem;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .stat-card {
+    padding: 1rem 1.25rem;
+
+    &__value {
+      font-size: 1.5rem;
+    }
+  }
+}

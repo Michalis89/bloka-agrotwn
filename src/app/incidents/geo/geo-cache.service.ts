@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { combineLatest, map, shareReplay } from 'rxjs';
-import { Observable } from 'rxjs';
+import { combineLatest, map, shareReplay, Observable } from 'rxjs';
 import { GroupedIncidents, RawIncident } from '../incident.model';
 import { getRoadStatus } from '../road-status.util';
 
@@ -54,10 +53,11 @@ export class GeoCacheService {
       map(([cache, groupedIncidents]) => {
         const markers: GeoMarker[] = [];
 
-        // Flatten all incidents from all departments
-        const allIncidents = new Map<string, { incident: RawIncident; department: string }>();
+        const allIncidents = new Map<
+          string,
+          { incident: RawIncident; department: string }
+        >();
         Object.entries(groupedIncidents).forEach(([department, data]) => {
-          // Skip metadata entry
           if (department === '_metadata' || !data || !('incidents' in data)) {
             return;
           }
@@ -66,7 +66,6 @@ export class GeoCacheService {
           });
         });
 
-        // Create markers for all incidents
         allIncidents.forEach(({ incident, department }, location) => {
           const geoEntry = cache[location];
           const roadStatus = getRoadStatus(incident);

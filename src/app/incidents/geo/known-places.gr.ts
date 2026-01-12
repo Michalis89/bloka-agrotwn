@@ -1,6 +1,3 @@
-// Known places dictionary for quick resolution without external geocoding.
-// NOTE: Add more as needed from your dataset (κλειστά διόδια, κόμβοι, τελωνεία κ.λπ.).
-
 export interface KnownPlace {
   key: string;
   lat: number;
@@ -8,7 +5,6 @@ export interface KnownPlace {
 }
 
 export const KNOWN_PLACES: KnownPlace[] = [
-  // Dataset-specific spots (ενδεικτικά)
   { key: 'ΔΙΟΔΙΑ ΜΑΛΓΑΡΩΝ', lat: 40.6607, lng: 22.6754 },
   { key: 'Α/Κ ΝΙΚΑΙΑΣ', lat: 39.6452, lng: 22.4114 },
   { key: 'Α/Κ ΝΟΤΙΟΣ ΚΑΤΕΡΙΝΗΣ', lat: 40.2585, lng: 22.4982 },
@@ -21,7 +17,6 @@ export const KNOWN_PLACES: KnownPlace[] = [
   { key: 'ΝΙΚΗΣ', lat: 40.8577, lng: 21.4095 },
   { key: 'ΣΙΑΤΙΣΤΑ', lat: 40.2611, lng: 21.5454 },
 
-  // Major city fallbacks
   { key: 'ΘΕΣΣΑΛΟΝΙΚΗ', lat: 40.6401, lng: 22.9444 },
   { key: 'ΛΑΡΙΣΑ', lat: 39.639, lng: 22.4191 },
   { key: 'ΛΑΜΙΑ', lat: 38.901, lng: 22.434 },

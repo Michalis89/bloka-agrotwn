@@ -12,15 +12,12 @@ import { CommonModule } from '@angular/common';
 import { Incident } from '../../incident.model';
 import { GeoResolverService } from '../../geo/geo-resolver.service';
 import * as L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 
 @Component({
   selector: 'app-incident-map',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    <div #mapContainer class="map"></div>
-  `,
+  template: ` <div #mapContainer class="map"></div> `,
   styles: [
     `
       .map {
@@ -42,10 +39,11 @@ import 'leaflet/dist/leaflet.css';
 })
 export class IncidentMapComponent implements AfterViewInit, OnChanges {
   @Input() incidents: Incident[] = [];
-  @ViewChild('mapContainer', { static: true }) mapContainer!: ElementRef<HTMLDivElement>;
+  @ViewChild('mapContainer', { static: true })
+  mapContainer!: ElementRef<HTMLDivElement>;
 
   private map?: L.Map;
-  private markers = new Map<string, L.Marker>();
+  private readonly markers = new Map<string, L.Marker>();
 
   constructor(private readonly geoResolver: GeoResolverService) {}
 
@@ -98,7 +96,6 @@ export class IncidentMapComponent implements AfterViewInit, OnChanges {
 
     Promise.all(jobs).then(() => this.fitBounds());
 
-    // Remove stale markers
     Array.from(this.markers.keys()).forEach((key) => {
       if (!seen.has(key)) {
         const marker = this.markers.get(key);
@@ -110,14 +107,21 @@ export class IncidentMapComponent implements AfterViewInit, OnChanges {
     });
   }
 
-  private upsertMarker(key: string, lat: number, lng: number, incident: Incident): void {
+  private upsertMarker(
+    key: string,
+    lat: number,
+    lng: number,
+    incident: Incident
+  ): void {
     if (!this.map) {
       return;
     }
 
     const icon = L.divIcon({
       className: 'incident-marker',
-      html: `<div class="dot ${incident.roadStatus === 'closed' ? 'closed' : 'open'}"></div>`,
+      html: `<div class="dot ${
+        incident.roadStatus === 'closed' ? 'closed' : 'open'
+      }"></div>`,
       iconSize: [16, 16],
       iconAnchor: [8, 8],
     });
@@ -136,11 +140,15 @@ export class IncidentMapComponent implements AfterViewInit, OnChanges {
   private buildPopup(incident: Incident): string {
     const police = incident.policeDepartment || '—';
     const loc = incident.location || '—';
-    const status = incident.roadStatus === 'closed' ? '🔴 Κλειστός δρόμος' : '🟢 Ανοιχτός δρόμος';
+    const status =
+      incident.roadStatus === 'closed'
+        ? '🔴 Κλειστός δρόμος'
+        : '🟢 Ανοιχτός δρόμος';
     const accuracy =
       incident.geoPrecision === 'exact'
         ? 'Ακρίβεια: Ακριβές'
-        : incident.geoPrecision === 'known' || incident.geoPrecision === 'department'
+        : incident.geoPrecision === 'known' ||
+          incident.geoPrecision === 'department'
         ? 'Ακρίβεια: Προσεγγιστικό'
         : '';
     return `

@@ -6,13 +6,12 @@ import {
   OnDestroy,
   ViewChild,
   ViewEncapsulation,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 import { GeoCacheService, GeoMarker } from '../../geo/geo-cache.service';
-import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'app-geo-cache-map',
@@ -24,7 +23,8 @@ import { ChangeDetectorRef } from '@angular/core';
   encapsulation: ViewEncapsulation.None,
 })
 export class GeoCacheMapComponent implements AfterViewInit, OnDestroy {
-  @ViewChild('mapContainer', { static: true }) mapContainer!: ElementRef<HTMLDivElement>;
+  @ViewChild('mapContainer', { static: true })
+  mapContainer!: ElementRef<HTMLDivElement>;
 
   loading = true;
   markers: GeoMarker[] = [];
@@ -40,38 +40,38 @@ export class GeoCacheMapComponent implements AfterViewInit, OnDestroy {
   private markerLayer?: L.LayerGroup;
   private sub?: Subscription;
 
-  constructor(private readonly geoCache: GeoCacheService, private readonly cdr: ChangeDetectorRef) {}
+  constructor(
+    private readonly geoCache: GeoCacheService,
+    private readonly cdr: ChangeDetectorRef
+  ) {}
 
   ngAfterViewInit(): void {
     this.initMap();
 
-    // Subscribe to last update metadata
     this.geoCache.getLastUpdate().subscribe({
       next: (lastUpdate) => {
         this.lastUpdateTime = lastUpdate || '29/12/2025 19:30';
         this.cdr.markForCheck();
-      }
+      },
     });
 
-    this.sub = this.geoCache
-      .getMarkers()
-      .subscribe({
-        next: (markers) => {
-          console.log('Markers loaded:', markers.length);
-          this.markers = markers;
-          this.renderMarkers();
-          this.loading = false;
-          this.cdr.markForCheck();
-        },
-        error: (err) => {
-          console.error('Failed to load markers:', err);
-          this.loading = false;
-          this.cdr.markForCheck();
-        },
-        complete: () => {
-          console.log('Marker loading complete');
-        },
-      });
+    this.sub = this.geoCache.getMarkers().subscribe({
+      next: (markers) => {
+        console.log('Markers loaded:', markers.length);
+        this.markers = markers;
+        this.renderMarkers();
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Failed to load markers:', err);
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      complete: () => {
+        console.log('Marker loading complete');
+      },
+    });
   }
 
   ngOnDestroy(): void {
@@ -108,32 +108,35 @@ export class GeoCacheMapComponent implements AfterViewInit, OnDestroy {
     }
     this.markerLayer = L.layerGroup().addTo(this.map);
 
-    // Calculate total counts from all markers (for legend display)
     const allValidMarkers = this.markers.filter(
-      (m): m is GeoMarker & { lat: number; lng: number } => m.lat != null && m.lng != null
+      (m): m is GeoMarker & { lat: number; lng: number } =>
+        m.lat != null && m.lng != null
     );
-    this.closedCount = allValidMarkers.filter(m => m.roadStatus === 'closed').length;
-    this.openCount = allValidMarkers.filter(m => m.roadStatus === 'open').length;
+    this.closedCount = allValidMarkers.filter(
+      (m) => m.roadStatus === 'closed'
+    ).length;
+    this.openCount = allValidMarkers.filter(
+      (m) => m.roadStatus === 'open'
+    ).length;
 
-    // Filter all markers (including those without coordinates) based on active filters
-    const filteredAllMarkers = this.markers.filter(
-      (m) => this.activeFilters.has(m.roadStatus as 'open' | 'closed')
+    const filteredAllMarkers = this.markers.filter((m) =>
+      this.activeFilters.has(m.roadStatus as 'open' | 'closed')
     );
     this.filteredMarkersCount = filteredAllMarkers.length;
 
-    // Filter markers with valid coordinates based on active filters for rendering
-    const validMarkers = allValidMarkers.filter(
-      (m) => this.activeFilters.has(m.roadStatus as 'open' | 'closed')
+    const validMarkers = allValidMarkers.filter((m) =>
+      this.activeFilters.has(m.roadStatus as 'open' | 'closed')
     );
     this.validMarkersCount = validMarkers.length;
 
-    console.log(`Rendering ${validMarkers.length} valid markers out of ${this.markers.length} total`);
+    console.log(
+      `Rendering ${validMarkers.length} valid markers out of ${this.markers.length} total`
+    );
     this.cdr.markForCheck();
 
     const bounds = L.latLngBounds([]);
     validMarkers.forEach((m) => {
-      // Determine marker color based on road status
-      const color = m.roadStatus === 'closed' ? '#dc2626' : '#16a34a'; // red : green
+      const color = m.roadStatus === 'closed' ? '#dc2626' : '#16a34a';
       const icon = L.divIcon({
         className: 'geo-dot-icon',
         html: `<div class="dot" style="background: ${color}; box-shadow: 0 0 0 4px ${color}20;"></div>`,
@@ -160,17 +163,36 @@ export class GeoCacheMapComponent implements AfterViewInit, OnDestroy {
     if (marker.region) extras.push(marker.region);
     if (marker.prefecture) extras.push(marker.prefecture);
 
-    const statusBadge = marker.roadStatus === 'closed'
-      ? '<span class="status-badge closed">ΚΛΕΙΣΤΟ</span>'
-      : '<span class="status-badge open">ΑΝΟΙΧΤΟ</span>';
+    const statusBadge =
+      marker.roadStatus === 'closed'
+        ? '<span class="status-badge closed">ΚΛΕΙΣΤΟ</span>'
+        : '<span class="status-badge open">ΑΝΟΙΧΤΟ</span>';
 
     let incidentInfo = '';
     if (marker.incident) {
       incidentInfo = `
         <div class="incident-info">
-          ${marker.incident.startTime ? `<div class="start-time"><strong>Έναρξη:</strong> ${this.escape(marker.incident.startTime)}</div>` : ''}
-          ${marker.incident.trafficMeasures ? `<div class="traffic-measures"><strong>Κυκλοφοριακά Μέτρα:</strong> ${this.escape(marker.incident.trafficMeasures)}</div>` : ''}
-          ${marker.incident.status ? `<div class="incident-status"><strong>Κατάσταση:</strong> ${this.escape(marker.incident.status)}</div>` : ''}
+          ${
+            marker.incident.startTime
+              ? `<div class="start-time"><strong>Έναρξη:</strong> ${this.escape(
+                  marker.incident.startTime
+                )}</div>`
+              : ''
+          }
+          ${
+            marker.incident.trafficMeasures
+              ? `<div class="traffic-measures"><strong>Κυκλοφοριακά Μέτρα:</strong> ${this.escape(
+                  marker.incident.trafficMeasures
+                )}</div>`
+              : ''
+          }
+          ${
+            marker.incident.status
+              ? `<div class="incident-status"><strong>Κατάσταση:</strong> ${this.escape(
+                  marker.incident.status
+                )}</div>`
+              : ''
+          }
         </div>
       `;
     }
@@ -179,8 +201,20 @@ export class GeoCacheMapComponent implements AfterViewInit, OnDestroy {
       <div class="popup">
         <div class="title">${this.escape(marker.label)}</div>
         ${statusBadge}
-        ${extras.length ? `<div class="meta">${extras.map((e) => this.escape(e)).join(' • ')}</div>` : ''}
-        ${marker.policeDepartment ? `<div class="department">${this.escape(marker.policeDepartment)}</div>` : ''}
+        ${
+          extras.length
+            ? `<div class="meta">${extras
+                .map((e) => this.escape(e))
+                .join(' • ')}</div>`
+            : ''
+        }
+        ${
+          marker.policeDepartment
+            ? `<div class="department">${this.escape(
+                marker.policeDepartment
+              )}</div>`
+            : ''
+        }
         ${incidentInfo}
       </div>
     `;

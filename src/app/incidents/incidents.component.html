@@ -3,20 +3,20 @@
     <header class="hero">
       <div class="headline">
         <h1>Μπλόκα κυκλοφορίας</h1>
-        <p class="lede">
-          Παρακολούθησε τα ενεργά σημεία και φίλτραρε ανά περιοχή ή τοποθεσία.
-        </p>
+      </div>
+      <div class="hero-actions">
+        <app-theme-toggle />
       </div>
     </header>
 
     @if (stats$ | async; as stats) {
-      <section class="stats">
-        <app-road-status-summary
-          [total]="stats.total"
-          [closed]="stats.closed"
-          [open]="stats.open"
-        />
-      </section>
+    <section class="stats">
+      <app-road-status-summary
+        [total]="stats.total"
+        [closed]="stats.closed"
+        [open]="stats.open"
+      />
+    </section>
     }
 
     <section class="map">
@@ -24,9 +24,9 @@
     </section>
 
     @if (grouped$ | async; as grouped) {
-      <section class="list">
-        <app-incident-list [groups]="grouped"></app-incident-list>
-      </section>
+    <section class="list">
+      <app-incident-list [groups]="grouped"></app-incident-list>
+    </section>
     }
   </div>
 </section>
